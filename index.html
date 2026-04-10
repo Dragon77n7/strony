@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragon Dev — Tworzenie Stron WWW z AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050508;
+  --bg2: #09090f;
+  --surface: #0f0f18;
+  --surface2: #16162a;
+  --border: #1e1e35;
+  --border2: #2a2a45;
+  --accent: #6c63ff;
+  --accent2: #9d97ff;
+  --accent3: #c4c0ff;
+  --gold: #f0c040;
+  --gold2: #f5d060;
+  --green: #30d48a;
+  --text: #eeeef8;
+  --text2: #9090b8;
+  --text3: #5555aa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: .5;
+}
+
+/* ── AURORA BG ── */
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 12s ease-in-out infinite;
+}
+.ab1 { width:600px;height:600px;background:rgba(108,99,255,.12);top:-200px;left:-100px;animation-delay:0s; }
+.ab2 { width:500px;height:500px;background:rgba(157,151,255,.08);top:40%;right:-150px;animation-delay:-4s; }
+.ab3 { width:400px;height:400px;background:rgba(48,212,138,.07);bottom:-100px;left:30%;animation-delay:-8s; }
+@keyframes float {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-20px) scale(1.05); }
+  66% { transform: translate(-20px,30px) scale(.97); }
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .9rem 4rem;
+  background: rgba(5,5,8,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(108,99,255,.12);
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -.02em;
+  background: linear-gradient(135deg, var(--accent2), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo span { -webkit-text-fill-color: var(--accent2); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  padding: .5rem 1.25rem;
+  background: var(--accent);
+  color: #fff !important;
+  border-radius: 6px;
+  font-weight: 600 !important;
+  transition: all .2s !important;
+}
+.nav-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,.35); }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 6rem;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  background: rgba(108,99,255,.12);
+  border: 1px solid rgba(108,99,255,.25);
+  padding: .35rem 1rem;
+  border-radius: 50px;
+  margin-bottom: 2rem;
+  animation: fadeUp .6s ease forwards;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  letter-spacing: -.03em;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  animation: fadeUp .6s .1s ease both;
+}
+.hero h1 .grad {
+  background: linear-gradient(135deg, var(--accent2) 0%, var(--gold) 60%, var(--accent3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--text2);
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  font-weight: 300;
+  line-height: 1.7;
+  animation: fadeUp .6s .2s ease both;
+}
+.hero-btns {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeUp .6s .3s ease both;
+}
+.btn-primary {
+  padding: .85rem 2.2rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all .2s;
+  box-shadow: 0 4px 24px rgba(108,99,255,.3);
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,.45); }
+.btn-secondary {
+  padding: .85rem 2.2rem;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: .95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all .2s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+
+/* Stats row */
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  justify-content: center;
+  margin-top: 5rem;
+  flex-wrap: wrap;
+  animation: fadeUp .6s .4s ease both;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--accent2), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: .8rem; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-top: .2rem; }
+
+/* ── CONTAINER ── */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+/* ── SECTION HEADER ── */
+.section-tag {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: .75rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+.section-desc {
+  color: var(--text2);
+  font-size: 1.05rem;
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ── OFFER / PRICING ── */
+#oferta { padding: 7rem 0; }
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+@media(max-width:768px){ .pricing-grid { grid-template-columns: 1fr; } }
+
+.plan {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  transition: all .3s;
+  display: flex;
+  flex-direction: column;
+}
+.plan:hover { border-color: var(--border2); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.plan.featured {
+  background: linear-gradient(160deg, #0f0f22 0%, #12122a 100%);
+  border-color: rgba(108,99,255,.4);
+  box-shadow: 0 0 0 1px rgba(108,99,255,.15), 0 20px 60px rgba(108,99,255,.15);
+}
+.plan-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .3rem .9rem;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+.plan-tier {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: .5rem;
+}
+.plan-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  margin-bottom: .4rem;
+}
+.plan-desc {
+  font-size: .88rem;
+  color: var(--text2);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: .3rem;
+  margin-bottom: .3rem;
+}
+.price-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 2.8rem;
+  color: var(--text);
+}
+.price-cur { font-size: .9rem; color: var(--text2); align-self: flex-start; margin-top: .5rem; }
+.price-note { font-size: .8rem; color: var(--text3); margin-bottom: 1.5rem; }
+
+.plan-features {
+  list-style: none;
+  margin-bottom: 2rem;
+  flex: 1;
+}
+.plan-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  font-size: .88rem;
+  color: var(--text2);
+  padding: .4rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.plan-features li:last-child { border-bottom: none; }
+.plan-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: .05rem;
+}
+.plan-features li.cross::before { content: '✗'; color: var(--text3); }
+
+.plan-btn {
+  width: 100%;
+  padding: .85rem;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+  border: none;
+  transition: all .2s;
+}
+.plan-btn-outline {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.plan-btn-outline:hover { border-color: var(--accent); color: var(--accent2); }
+.plan-btn-solid {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(108,99,255,.3);
+}
+.plan-btn-solid:hover { background: var(--accent2); box-shadow: 0 8px 32px rgba(108,99,255,.45); }
+
+/* ── EXAMPLES ── */
+#przyklady { padding: 7rem 0; background: var(--bg2); }
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+@media(max-width:640px){ .examples-grid { grid-template-columns: 1fr; } }
+
+.example-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all .25s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.example-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 16px 48px rgba(108,99,255,.2); }
+.example-thumb {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.et-light { background: linear-gradient(135deg, #1a1a3a, #12122a); }
+.et-medium { background: linear-gradient(135deg, #0f2020, #0a1a15); }
+.et-high { background: linear-gradient(135deg, #1a0a0a, #200a08); }
+.et-high2 { background: linear-gradient(135deg, #0a0a20, #0a081a); }
+.example-tier {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .25rem .7rem;
+  border-radius: 50px;
+}
+.tier-light { background: rgba(147,197,253,.15); color: #93c5fd; border: 1px solid rgba(147,197,253,.25); }
+.tier-high  { background: rgba(240,192,64,.12);  color: var(--gold); border: 1px solid rgba(240,192,64,.25); }
+.example-body { padding: 1.25rem; }
+.example-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: .35rem;
+}
+.example-desc { font-size: .83rem; color: var(--text2); line-height: 1.5; margin-bottom: .75rem; }
+.example-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--accent2);
+}
+.example-link::after { content: '→'; transition: transform .2s; }
+.example-card:hover .example-link::after { transform: translateX(4px); }
+
+/* ── HOW IT WORKS ── */
+#jak-to-dziala { padding: 7rem 0; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  position: relative;
+}
+@media(max-width:768px){ .steps { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:480px){ .steps { grid-template-columns: 1fr; } }
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border2), transparent);
+}
+.step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.step-num {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin: 0 auto 1rem;
+  box-shadow: 0 0 0 4px rgba(108,99,255,.15);
+}
+.step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+.step-desc { font-size: .84rem; color: var(--text2); line-height: 1.55; }
+
+/* ── O NAS ── */
+#o-nas { padding: 7rem 0; background: var(--bg2); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: center;
+  margin-top: 3rem;
+}
+@media(max-width:768px){ .about-grid { grid-template-columns: 1fr; gap: 3rem; } }
+.about-visual {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.about-visual::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(108,99,255,.2) 0%, transparent 70%);
+}
+.av-icon { font-size: 3.5rem; margin-bottom: 1.2rem; }
+.av-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.5rem;
+}
+.tech-tag {
+  font-size: .72rem;
+  font-weight: 600;
+  padding: .3rem .75rem;
+  border-radius: 50px;
+  background: rgba(108,99,255,.1);
+  border: 1px solid rgba(108,99,255,.2);
+  color: var(--accent2);
+}
+.about-text h2 { margin-bottom: 1.2rem; }
+.about-text p { color: var(--text2); line-height: 1.75; margin-bottom: 1rem; font-size: .97rem; }
+.about-text p strong { color: var(--text); }
+.about-highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+.highlight {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.hl-icon { font-size: 1.4rem; margin-bottom: .4rem; }
+.hl-title { font-weight: 700; font-size: .88rem; margin-bottom: .2rem; }
+.hl-desc { font-size: .78rem; color: var(--text2); }
+
+/* ── CONTACT / ORDER ── */
+#zamow { padding: 7rem 0; }
+.order-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 4rem;
+  margin-top: 3rem;
+  align-items: start;
+}
+@media(max-width:768px){ .order-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
+
+.order-info h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+.order-info p { color: var(--text2); font-size: .9rem; line-height: 1.7; margin-bottom: 1.2rem; }
+.contact-method {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: .6rem;
+}
+.cm-icon { font-size: 1.2rem; }
+.cm-label { font-size: .75rem; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; }
+.cm-val { font-weight: 600; font-size: .9rem; color: var(--text); }
+.payment-note {
+  margin-top: 1.5rem;
+  padding: 1rem 1.2rem;
+  background: rgba(48,212,138,.06);
+  border: 1px solid rgba(48,212,138,.15);
+  border-radius: 10px;
+  font-size: .84rem;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.payment-note strong { color: var(--green); }
+
+/* Form */
+.order-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2.2rem;
+}
+.form-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: .4rem;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .93rem;
+  padding: .7rem 1rem;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color .2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,.1); }
+.form-group textarea { min-height: 110px; resize: vertical; }
+.form-group select option { background: var(--bg2); }
+.form-submit {
+  width: 100%;
+  padding: .9rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all .2s;
+  margin-top: .5rem;
+  box-shadow: 0 4px 20px rgba(108,99,255,.3);
+}
+.form-submit:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 8px 32px rgba(108,99,255,.4); }
+.form-note { font-size: .75rem; color: var(--text3); text-align: center; margin-top: .75rem; line-height: 1.5; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  bottom: 2rem; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--green);
+  color: #050508;
+  font-weight: 700;
+  padding: .85rem 2rem;
+  border-radius: 8px;
+  font-size: .9rem;
+  z-index: 999;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── INSTRUKCJA ── */
+#instrukcja { padding: 7rem 0; background: var(--bg2); }
+.faq { margin-top: 3rem; display: flex; flex-direction: column; gap: .75rem; }
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.faq-q {
+  padding: 1.1rem 1.4rem;
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  transition: background .2s;
+}
+.faq-q:hover { background: var(--surface2); }
+.faq-arrow { font-size: .7rem; transition: transform .3s; color: var(--text3); }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+.faq-a {
+  padding: 0 1.4rem;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s ease, padding .35s ease;
+  font-size: .88rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.faq-item.open .faq-a { max-height: 300px; padding: 0 1.4rem 1.2rem; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 3rem 0;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, var(--accent2), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: .5rem;
+}
+footer p { font-size: .82rem; color: var(--text3); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="aurora-blob ab1"></div>
+  <div class="aurora-blob ab2"></div>
+  <div class="aurora-blob ab3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Dragon<span>Dev</span></div>
+  <div class="nav-links">
+    <a href="#oferta">Oferta</a>
+    <a href="#przyklady">Przykłady</a>
+    <a href="#jak-to-dziala">Jak to działa</a>
+    <a href="#o-nas">O nas</a>
+    <a href="#instrukcja">FAQ</a>
+    <a href="#zamow" class="nav-cta">Zamów teraz</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ Tworzenie stron z AI — szybko i tanio</div>
+  <h1>Strony WWW<br>nowej <span class="grad">generacji</span></h1>
+  <p class="hero-sub">Tworzę profesjonalne strony internetowe wspomagane zaawansowaną sztuczną inteligencją. Szybciej, taniej i lepiej niż tradycyjne agencje.</p>
+  <div class="hero-btns">
+    <a href="#oferta" class="btn-primary">Zobacz ofertę</a>
+    <a href="#przyklady" class="btn-secondary">Przykładowe projekty</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">48h</div>
+      <div class="stat-label">Czas realizacji Light</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Indywidualne projekty</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">AI</div>
+      <div class="stat-label">Wsparcie najnowszego AI</div>
+    </div>
+  </div>
+</section>
+
+<!-- OFERTA -->
+<section id="oferta">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Cennik</div>
+      <h2 class="section-title">Wybierz swój pakiet</h2>
+      <p class="section-desc">Trzy poziomy dopasowane do każdego projektu — od prostej wizytówki po rozbudowany system z wieloma stronami.</p>
+    </div>
+
+    <div class="pricing-grid reveal">
+
+      <!-- LIGHT -->
+      <div class="plan">
+        <div class="plan-tier">Light</div>
+        <div class="plan-name">Jedna strona</div>
+        <div class="plan-desc">Idealna dla wizytówki, landing page lub prostego portfolio. Jedna dopracowana strona.</div>
+        <div class="plan-price">
+          <span class="price-cur">od</span>
+          <span class="price-num">10</span>
+          <span class="price-cur">zł</span>
+        </div>
+        <div class="price-note">jednorazowo</div>
+        <ul class="plan-features">
+          <li>1 strona HTML/CSS/JS</li>
+          <li>Responsywność (mobile)</li>
+          <li>Animacje i efekty</li>
+          <li>Wdrożenie na GitHub Pages (bezpłatnie)</li>
+          <li>Czas realizacji: 24–48h</li>
+          <li class="cross">Wiele podstron</li>
+          <li class="cross">Backend / baza danych</li>
+          <li class="cross">Panel administracyjny</li>
+        </ul>
+        <button class="plan-btn plan-btn-outline" onclick="openOrder('Light','10')">Zamów Light</button>
+      </div>
+
+      <!-- MEDIUM -->
+      <div class="plan featured">
+        <div class="plan-badge">Najpopularniejszy</div>
+        <div class="plan-tier">Medium</div>
+        <div class="plan-name">Połączone strony</div>
+        <div class="plan-desc">Kilka połączonych podstron tworzących spójną witrynę — dla firm, usług i sklepów.</div>
+        <div class="plan-price">
+          <span class="price-cur">od</span>
+          <span class="price-num">30</span>
+          <span class="price-cur">zł</span>
+        </div>
+        <div class="price-note">jednorazowo</div>
+        <ul class="plan-features">
+          <li>Do 5 połączonych podstron</li>
+          <li>Responsywność (mobile)</li>
+          <li>Animacje i efekty</li>
+          <li>Menu nawigacyjne</li>
+          <li>Formularz kontaktowy</li>
+          <li>Wdrożenie na GitHub Pages (bezpłatnie)</li>
+          <li>Czas realizacji: 3–5 dni</li>
+          <li class="cross">Backend / baza danych</li>
+        </ul>
+        <button class="plan-btn plan-btn-solid" onclick="openOrder('Medium','30')">Zamów Medium</button>
+      </div>
+
+      <!-- HIGH -->
+      <div class="plan">
+        <div class="plan-tier">High</div>
+        <div class="plan-name">Pełny pakiet</div>
+        <div class="plan-desc">Kompletny projekt z backendem, bazą danych, logiką aplikacji i pełnym wdrożeniem.</div>
+        <div class="plan-price">
+          <span class="price-cur">od</span>
+          <span class="price-num">50</span>
+          <span class="price-cur">zł</span>
+        </div>
+        <div class="price-note">jednorazowo</div>
+        <ul class="plan-features">
+          <li>Nielimitowane podstrony</li>
+          <li>Backend Node.js / serwer</li>
+          <li>Baza danych / WebSocket</li>
+          <li>Panel administracyjny</li>
+          <li>Gry, aplikacje, systemy</li>
+          <li>Wdrożenie na GitHub Pages / Railway</li>
+          <li>Czas realizacji: 5–14 dni</li>
+          <li>Wsparcie po wdrożeniu</li>
+        </ul>
+        <button class="plan-btn plan-btn-outline" onclick="openOrder('High','50')">Zamów High</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRZYKŁADY -->
+<section id="przyklady">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Portfolio</div>
+      <h2 class="section-title">Przykładowe realizacje</h2>
+      <p class="section-desc">Sprawdź co już zostało stworzone — gry, aplikacje i strony zbudowane przy użyciu AI.</p>
+    </div>
+
+    <div class="examples-grid reveal">
+
+      <a href="https://dragon77n7.github.io/milionerzy" target="_blank" class="example-card">
+        <div class="example-thumb et-light">
+          🏆
+          <span class="example-tier tier-light">Light</span>
+        </div>
+        <div class="example-body">
+          <div class="example-name">Milionerzy</div>
+          <div class="example-desc">Gra teleturniej inspirowana "Kto chce zostać milionerem?" — 10 losowych zestawów pytań, koła ratunkowe, drabinka nagród. Zbudowana jako jeden plik HTML.</div>
+          <span class="example-link">Zagraj teraz</span>
+        </div>
+      </a>
+
+      <a href="https://mafia-game-5csr.onrender.com/" target="_blank" class="example-card">
+        <div class="example-thumb et-high">
+          🕵️
+          <span class="example-tier tier-high">High</span>
+        </div>
+        <div class="example-body">
+          <div class="example-name">Mafia Multiplayer</div>
+          <div class="example-desc">Pełna gra multiplayer Mafia z logiką serwera, WebSocketami, czatem, systemem głosowania, fazami dnia i nocy — dla wielu graczy online.</div>
+          <span class="example-link">Zagraj teraz</span>
+        </div>
+      </a>
+
+      <div class="example-card" style="cursor:default">
+        <div class="example-thumb et-medium">
+          🎯
+          <span class="example-tier" style="background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25)">Medium</span>
+        </div>
+        <div class="example-body">
+          <div class="example-name">Strona firmowa</div>
+          <div class="example-desc">Wielostronicowa witryna dla firmy lub usług — strona główna, o nas, cennik, kontakt. Spójny design, animacje, formularz zamówień.</div>
+          <span class="example-link" style="color:var(--text3)">Ta strona to przykład</span>
+        </div>
+      </div>
+
+      <div class="example-card" style="cursor:default">
+        <div class="example-thumb et-high2">
+          ⚙️
+          <span class="example-tier tier-high">High</span>
+        </div>
+        <div class="example-body">
+          <div class="example-name">Aplikacja webowa</div>
+          <div class="example-desc">Systemy z backendem: gry multiplayer, aukcje, quizy, symulacje, narzędzia online. Pełny stack — frontend + serwer + baza danych + wdrożenie.</div>
+          <span class="example-link" style="color:var(--text3)">Na zamówienie</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- JAK TO DZIAŁA -->
+<section id="jak-to-dziala">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-tag">Proces</div>
+      <h2 class="section-title">Jak to działa?</h2>
+      <p class="section-desc" style="margin:0 auto">Od zamówienia do gotowej strony w kilku prostych krokach.</p>
+    </div>
+
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Składasz zamówienie</div>
+        <div class="step-desc">Wypełniasz formularz — opisujesz co ma robić strona, wybierasz pakiet i podajesz kontakt.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Ustalamy szczegóły</div>
+        <div class="step-desc">Odpisuję w ciągu kilku godzin. Ustalamy wygląd, funkcje i termin realizacji.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Tworzę projekt</div>
+        <div class="step-desc">Używam zaawansowanego AI do budowania strony — szybciej i taniej niż tradycyjne metody.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Dostajesz gotowe</div>
+        <div class="step-desc">Wdrażam stronę online lub przekazuję pliki. Płacisz po akceptacji gotowego projektu.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- O NAS -->
+<section id="o-nas">
+  <div class="container">
+    <div class="about-grid reveal">
+      <div class="about-visual">
+        <div class="av-icon">🐉</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:.5rem">Dragon Dev</div>
+        <div style="font-size:.85rem;color:var(--text2);line-height:1.6">Tworzenie stron nowej generacji — szybko, tanio i z pasją.</div>
+        <div class="av-tech">
+          <span class="tech-tag">HTML/CSS/JS</span>
+          <span class="tech-tag">Node.js</span>
+          <span class="tech-tag">WebSocket</span>
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">AI Assisted</span>
+          <span class="tech-tag">GitHub Pages</span>
+          <span class="tech-tag">GitHub Pages</span>
+          <span class="tech-tag">Railway</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <div class="section-tag">O nas</div>
+        <h2 class="section-title">Technologia AI w służbie Twojej strony</h2>
+        <p>Jestem hobbystycznym programistą który tworzy strony internetowe i aplikacje webowe przy wsparciu <strong>zaawansowanej sztucznej inteligencji</strong>. Dzięki temu projekty, które normalnie kosztowałyby setki złotych i tygodnie pracy, mogę dostarczyć w ciągu kilku dni za ułamek ceny.</p>
+        <p>Moje projekty obejmują <strong>gry multiplayer</strong>, teleturnieje, aplikacje z backendem, systemy w czasie rzeczywistym oraz strony firmowe i landing page. Każdy projekt traktowany jest indywidualnie — nie ma szablonów ani gotowców.</p>
+        <p>Używam najnowszego AI jako narzędzia — tak jak dobry stolarz używa dobrej piły. <strong>Pomysły, decyzje i nadzór są moje</strong>, AI przyspiesza wykonanie.</p>
+        <div class="about-highlights">
+          <div class="highlight">
+            <div class="hl-icon">⚡</div>
+            <div class="hl-title">Szybka realizacja</div>
+            <div class="hl-desc">Light: 24–48h. Medium: 3–5 dni. High: tydzień+</div>
+          </div>
+          <div class="highlight">
+            <div class="hl-icon">💰</div>
+            <div class="hl-title">Uczciwe ceny</div>
+            <div class="hl-desc">Od 10 zł za projekt. Płacisz dopiero po akceptacji.</div>
+          </div>
+          <div class="highlight">
+            <div class="hl-icon">🎯</div>
+            <div class="hl-title">Indywidualnie</div>
+            <div class="hl-desc">Każda strona robiona od zera pod Twoje potrzeby.</div>
+          </div>
+          <div class="highlight">
+            <div class="hl-icon">🔧</div>
+            <div class="hl-title">Pełna obsługa</div>
+            <div class="hl-desc">Wdrożenie, hosting, przekazanie plików — wszystko.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTRUKCJA -->
+<section id="instrukcja">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">FAQ</div>
+      <h2 class="section-title">Często zadawane pytania</h2>
+    </div>
+
+    <div class="faq reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Jak przebiega płatność? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Po złożeniu zamówienia kontaktuję się z Tobą i ustalamy szczegóły. Płatność odbywa się tradycyjnym przelewem bankowym lub BLIK-iem — <strong>dopiero po tym jak zaakceptujesz gotowy projekt</strong>. Nie biorę zaliczek z góry.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Czy mogę zobaczyć projekt przed zapłatą? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Tak! Wysyłam link do gotowego projektu zanim przyjmę płatność. Możesz sprawdzić czy wszystko się zgadza. Ewentualne poprawki przed akceptacją są w cenie.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Gdzie będzie hostowana moja strona? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">W zależności od pakietu: <strong>Light</strong> — GitHub Pages (za darmo, na zawsze). <strong>Medium</strong> — GitHub Pages (za darmo, na zawsze). <strong>High</strong> — GitHub Pages lub Railway (serwer Node.js może wymagać darmowego konta Railway). Możesz też dostać pliki i samodzielnie hostować gdzie chcesz.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Co to znaczy "wsparcie AI" przy tworzeniu? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Używam zaawansowanego AI jako narzędzia do szybszego pisania kodu i projektowania. Dzięki temu jestem w stanie dostarczyć projekt w ułamku czasu i kosztu tradycyjnego tworzenia. Każda strona jest jednak tworzona od zera według Twoich wymagań — nie ma gotowych szablonów.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Jak szczegółowo muszę opisać zamówienie? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Im więcej informacji tym lepiej — napisz co ma robić strona, dla kogo jest, jakie ma mieć podstrony, czy są jakieś inspiracje. Ale możesz też napisać tylko ogólny pomysł — dopytam o szczegóły mailowo.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Czy robiłeś już podobne projekty? <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">Tak! W zakładce "Przykłady" znajdziesz linki do gotowych projektów — m.in. grę multiplayer Mafia z serwerem w czasie rzeczywistym oraz grę Milionerzy. Stworzyłem też kilkanaście innych aplikacji webowych, gier i narzędzi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZAMÓW -->
+<section id="zamow">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:3rem">
+      <div class="section-tag">Kontakt</div>
+      <h2 class="section-title">Zamów swój projekt</h2>
+      <p class="section-desc" style="margin:0 auto">Wypełnij formularz a odezwę się w ciągu kilku godzin.</p>
+    </div>
+
+    <div class="order-grid reveal">
+      <div class="order-info">
+        <h3>Jak złożyć zamówienie?</h3>
+        <p>Wypełnij formularz po prawej stronie — opisz swój projekt, wybierz pakiet i podaj dane kontaktowe. Wiadomość trafi na moją skrzynkę mailową.</p>
+        <p>Odpiszę z wyceną i propozycją terminu realizacji. Płatność przez BLIK lub przelew — dopiero po akceptacji gotowego projektu.</p>
+
+        <div class="contact-method">
+          <span class="cm-icon">📧</span>
+          <div>
+            <div class="cm-label">E-mail</div>
+            <div class="cm-val">barteksudo@interia.pl</div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <span class="cm-icon">⏱</span>
+          <div>
+            <div class="cm-label">Czas odpowiedzi</div>
+            <div class="cm-val">Zazwyczaj do kilku godzin</div>
+          </div>
+        </div>
+
+        <div class="payment-note">
+          <strong>💳 Płatność:</strong> BLIK lub przelew tradycyjny. Płacisz dopiero gdy zobaczysz gotowy projekt i go zaakceptujesz. Brak zaliczek.
+        </div>
+      </div>
+
+      <div class="order-form">
+        <div class="form-title">📋 Formularz zamówienia</div>
+
+        <div id="form-success" style="display:none;text-align:center;padding:2rem 1rem">
+          <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:.5rem">Zamówienie wysłane!</div>
+          <div style="color:var(--text2);font-size:.9rem;line-height:1.6">Odezwę się na podany adres e-mail w ciągu kilku godzin. Dziękuję za zaufanie!</div>
+        </div>
+
+        <form id="orderForm" onsubmit="submitOrder(event)" style="">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Imię / Pseudonim</label>
+              <input type="text" name="imie" placeholder="Twoje imię" required>
+            </div>
+            <div class="form-group">
+              <label>Adres e-mail</label>
+              <input type="email" name="email" placeholder="twoj@email.pl" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Wybrany pakiet</label>
+            <select name="pakiet" id="fplan" required>
+              <option value="">— Wybierz pakiet —</option>
+              <option value="Light (10 zł)">🔵 Light — 10 zł (jedna strona)</option>
+              <option value="Medium (30 zł)">🟣 Medium — 30 zł (połączone strony)</option>
+              <option value="High (50+ zł)">🟡 High — od 50 zł (pełny pakiet)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Opis projektu</label>
+            <textarea name="opis" placeholder="Opisz co ma robić Twoja strona. Im więcej szczegółów tym lepiej — temat, podstrony, funkcje, inspiracje..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Dodatkowe uwagi (opcjonalnie)</label>
+            <input type="text" name="uwagi" placeholder="Np. preferowany termin, kolorystyka, specjalne wymagania...">
+          </div>
+          <button type="submit" class="form-submit" id="submitBtn">📨 Wyślij zamówienie</button>
+          <div class="form-note">Klikając "Wyślij" zgadzasz się na kontakt mailowy w sprawie realizacji zamówienia. Nie sprzedajemy danych osobowych.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">DragonDev</div>
+  <p>Tworzenie stron WWW z AI · 2025</p>
+  <p style="margin-top:.4rem">
+    <a href="https://dragon77n7.github.io/milionerzy" target="_blank" style="color:var(--accent2);text-decoration:none;font-size:.8rem">Milionerzy</a>
+    &nbsp;·&nbsp;
+    <a href="https://mafia-game-5csr.onrender.com/" target="_blank" style="color:var(--accent2);text-decoration:none;font-size:.8rem">Mafia Multiplayer</a>
+  </p>
+</footer>
+
+<!-- TOAST -->
+<div id="toast">✅ Zamówienie wysłane! Odezwę się wkrótce.</div>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── FAQ ──
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ── OPEN ORDER MODAL FROM PLAN ──
+function openOrder(plan, price) {
+  const sel = document.getElementById('fplan');
+  const map = { Light: 'Light (10 zł)', Medium: 'Medium (30 zł)', High: 'High (50+ zł)' };
+  sel.value = map[plan] || '';
+  document.getElementById('zamow').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => document.getElementById('fname').focus(), 600);
+}
+
+// ── FORM SUBMIT — Formspree AJAX ──
+async function submitOrder(e) {
+  e.preventDefault();
+  const form = document.getElementById('orderForm');
+  const btn  = document.getElementById('submitBtn');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Wysyłanie...';
+
+  const data = new FormData(form);
+
+  try {
+    const res = await fetch('https://formspree.io/f/mkopldza', {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (res.ok) {
+      // Sukces — pokaż wiadomość
+      form.style.display = 'none';
+      document.getElementById('form-success').style.display = 'block';
+      // Toast
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    } else {
+      const json = await res.json();
+      btn.disabled = false;
+      btn.textContent = '📨 Wyślij zamówienie';
+      alert('Błąd wysyłania: ' + (json.error || 'Spróbuj ponownie'));
+    }
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '📨 Wyślij zamówienie';
+    alert('Błąd połączenia. Sprawdź internet i spróbuj ponownie.');
+  }
+}
+</script>
+</body>
+</html>
